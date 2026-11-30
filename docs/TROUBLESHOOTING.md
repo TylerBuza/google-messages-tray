@@ -4,6 +4,14 @@
 
 Look in Windows' **^** hidden-icons area. Double-click the speech-bubble icon to show Messages. Right-click it for Hide, Test popup, Pause, Reload, optional startup, and Quit.
 
+## Start menu / Windows search
+
+Version 1.0.7+ creates a per-user **Google Messages Tray** shortcut when you run the packaged app. Search indexing may take a few seconds. Selecting the entry opens Messages visibly, even on a cold launch; optional Windows autostart still runs in the background.
+
+Keep the EXE in a stable folder. If you move or replace it, launch the new EXE once to update the shortcut. The portable shortcut points to the original EXE, not its temporary extracted copy. Shortcut setup is nonfatal if Windows blocks writes to the Start menu; check your per-user Programs folder permissions. An unrelated shortcut with the same name is not overwritten.
+
+To remove the entry, delete **Google Messages Tray** from your Start menu Programs folder. It is recreated if you run the packaged app again.
+
 ## Google says this browser or app may not be secure
 
 Use the latest release and installed Google Chrome. Sign-in uses real Chrome with a separate profile, not the embedded Electron popup renderer. Quit any older running companion from its tray menu first. This app cannot override Google's account policies. QR pairing is being retired by Google and is not a promised fallback. Report the failure with a redacted screenshot and version numbers, not credentials.

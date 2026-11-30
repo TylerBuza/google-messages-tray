@@ -13,6 +13,8 @@ Messages Tray is a local desktop companion, not a messaging provider. Google Mes
 
 ## Dedicated Chrome profile
 
+Packaged Windows launches create or repair a per-user **Google Messages Tray** shortcut in the Windows Start menu. It points to the original portable download or unpacked EXE, not a temporary extracted process. This does not enable Windows autostart or require administrator access. Delete the shortcut separately when uninstalling; it is recreated if you run the app again.
+
 Chrome stores authentication, pairing, cache, and browser data under:
 
 ```text

@@ -4,11 +4,13 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { extractCode, MessageGate } = require('./codes');
 const { ChromeHost } = require('./chrome-host');
+const { ensureStartMenuShortcut, wantsVisibleLaunch } = require('./start-menu');
 const { addTrayIndicators } = require('./tray-badge');
 const { choosePopupSlot, detachPopup, stackPopupBounds } = require('./popup-policy');
 
 const HOME = 'https://messages.google.com/web/conversations';
 const smokeTest = process.argv.includes('--smoke-test');
+const visibleLaunch = wantsVisibleLaunch();
 if (smokeTest) app.setPath('userData', path.join(app.getPath('temp'), 'messages-tray-tests', `profile-${process.pid}`));
 app.setAppUserModelId('local.messages.tray');
 // Explicitly keep the hidden renderer active, including when Windows occludes it.
@@ -178,6 +180,14 @@ function showPopup(data) {
           // Windows can add a 1–2 DIP non-client edge on a frameless window.
           if (!popup.shown || Math.abs(window.getContentBounds().height - contentHeight) > 3) throw new Error('Popup window does not fit its content: ' + JSON.stringify({ shown: popup.shown, bounds: window.getBounds(), native: window.getContentBounds(), content: contentHeight, requested: popup.requestedHeight, screen: screen.getPrimaryDisplay().scaleFactor }));
           await starting;
+          const shortcutFolder = fs.mkdtempSync(path.join(app.getPath('userData'), 'shortcut-check-'));
+          const shortcutResult = await ensureStartMenuShortcut({ app, shell, getProgramsDirectory: async () => shortcutFolder });
+          if (app.isPackaged) {
+            if (shortcutResult.status !== 'created') throw new Error('Packaged Start menu shortcut was not created');
+            const shortcut = shell.readShortcutLink(shortcutResult.path);
+            if (shortcut.target !== (process.env.PORTABLE_EXECUTABLE_FILE || process.execPath) || shortcut.args !== '--show') throw new Error('Start menu shortcut points to the wrong target or launch mode');
+            if ((await ensureStartMenuShortcut({ app, shell, getProgramsDirectory: async () => shortcutFolder })).status !== 'unchanged') throw new Error('Start menu setup is not idempotent');
+          } else if (shortcutResult.status !== 'skipped') throw new Error('Development launch registered a shortcut');
           const realChrome = await host.page.evaluate('({webdriver: navigator.webdriver, ua: navigator.userAgent})');
           if (realChrome.webdriver || /Electron/.test(realChrome.ua)) throw new Error('Expected regular Chrome without WebDriver mode');
           if (unreadCount !== 1) throw new Error('Initial unread conversation did not enable the tray badge');
@@ -245,7 +255,7 @@ function showPopup(data) {
           if (popups.size !== 0) throw new Error('Explicit open did not dismiss popup previews');
           const finalFocus = await host.status();
           if (!finalFocus.foreground || finalFocus.topmost) throw new Error('Opening Messages with a notification burst did not foreground the app');
-          await finishSmoke(0, 'SMOKE PASS: independent phone-battery and unread tray indicators clear correctly; foreground restore, compact 300-message burst, links, and X-to-tray.');
+          await finishSmoke(0, 'SMOKE PASS: isolated Start menu shortcut targets the original EXE with --show; tray indicators, foreground restore, compact 300-message burst, links, and X-to-tray.');
         } catch (error) { await finishSmoke(1, 'SMOKE FAIL: ' + error.message); }
       }, 800);
     }
@@ -266,11 +276,14 @@ if (ownLock) {
   });
   app.on('window-all-closed', () => {});
   app.whenReady().then(() => {
+    if (!smokeTest) ensureStartMenuShortcut({ app, shell }).catch(error => console.warn('Start menu shortcut setup failed:', error.message));
     tray = new Tray(makeTrayIcon());
     tray.on('double-click', showMessages);
     tray.on('right-click', updateMenu);
     updateMenu();
-    startChrome().catch(error => {
+    startChrome().then(() => {
+      if (visibleLaunch && !smokeTest) return showMessages();
+    }).catch(error => {
       if (smokeTest) finishSmoke(1, 'SMOKE FAIL: ' + error.message);
       else dialog.showErrorBox('Could not open Google Chrome', error.message);
     });

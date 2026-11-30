@@ -26,6 +26,7 @@
 - **Links use your normal browser.** Web links from messages open through Windows' default browser, outside the dedicated Messages profile. Google's Messages and sign-in pages stay in the app.
 - **Open only when you need it.** Double-click the tray icon to bring Messages to the foreground and read or reply in Google's familiar web interface. Explicitly opening Messages dismisses pending popup previews, without marking conversations read automatically.
 - **Portable Windows app.** No browser extension, administrator access, or installer required. Starting with Windows is optional.
+- **Find it in Start.** Running the packaged app creates a **Google Messages Tray** entry in your Windows Start menu and program search. Selecting it opens Messages; Windows autostart stays in the background.
 - **Local companion, open source.** No app analytics, message-forwarding service, or subscription. Google Messages itself still connects to Google.
 
 ### Tray indicators at a glance
@@ -44,6 +45,7 @@ Requires **Windows 10/11 x64**, installed **Google Chrome**, and an Android phon
 
 1. Download `Messages-Tray-<version>.exe` from **Releases** and keep it in a stable folder.
 2. Run it. A separate Chrome app window opens for Google Messages.
+   A per-user **Google Messages Tray** Start menu shortcut is created automatically. Give Windows search a few seconds to index it.
 3. Sign into Google and complete phone pairing. Your normal Chrome profile is not reused.
 4. **Click X** or **Hide to tray**. The window and taskbar entry disappear; Messages keeps running.
 5. Request a verification text. If its preview contains a recognized code, click **Copy [code]** in the popup.
@@ -61,7 +63,7 @@ Only already-public release EXEs are submitted, never messages or Chrome profile
 <details>
 <summary>Upgrading from an earlier version</summary>
 
-Quit the old version using its tray menu before launching the new EXE. Pairing stays in the same dedicated Chrome profile. If you enabled **Start with Windows**, disable it in the old version first, then enable it in the new version from its final file location. Existing browser data is not deleted during upgrades.
+Quit the old version using its tray menu before launching the new EXE. Pairing stays in the same dedicated Chrome profile. The Start menu shortcut updates to the new EXE location when you launch the packaged app. If you enabled **Start with Windows**, disable it in the old version first, then enable it in the new version from its final file location. Existing browser data is not deleted during upgrades.
 
 </details>
 
